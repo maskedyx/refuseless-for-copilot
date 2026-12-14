@@ -2,19 +2,19 @@ import type { CancellationToken } from 'vscode';
 import { safeStringify } from '../json';
 import { logger } from '../logger';
 import type {
-	DeepSeekRequest,
-	DeepSeekStreamChunk,
-	DeepSeekToolCall,
-	DeepSeekUsage,
+	RefuselessRequest,
+	RefuselessStreamChunk,
+	RefuselessToolCall,
+	RefuselessUsage,
 	StreamCallbacks,
 } from '../types';
 import { createHttpError, formatRequestError, normalizeRequestError } from './error';
 
 /**
- * Lightweight SSE-streaming DeepSeek API client.
+ * Lightweight SSE-streaming Refuseless API client.
  * No external dependencies — uses Node's built-in fetch.
  */
-export class DeepSeekClient {
+export class RefuselessClient {
 	constructor(
 		private readonly baseUrl: string,
 		private readonly apiKey: string,
@@ -22,11 +22,11 @@ export class DeepSeekClient {
 	) {}
 
 	/**
-	 * Stream a chat completion from the DeepSeek API.
+	 * Stream a chat completion from the Refuseless API.
 	 * Parses SSE chunks and dispatches callbacks for content, thinking, and tool calls.
 	 */
 	async streamChatCompletion(
-		request: DeepSeekRequest,
+		request: RefuselessRequest,
 		callbacks: StreamCallbacks,
 		cancellationToken?: CancellationToken,
 	): Promise<void> {
@@ -71,10 +71,10 @@ export class DeepSeekClient {
 			const reader = response.body.getReader();
 			const decoder = new TextDecoder();
 			let buffer = '';
-			let latestUsage: DeepSeekUsage | undefined;
+			let latestUsage: RefuselessUsage | undefined;
 
 			// Accumulate tool call deltas by index, then emit on finish_reason=stop/tool_calls
-			const pendingToolCalls = new Map<number, DeepSeekToolCall>();
+			const pendingToolCalls = new Map<number, RefuselessToolCall>();
 
 			while (true) {
 				if (cancellationToken?.isCancellationRequested) {
@@ -116,7 +116,7 @@ export class DeepSeekClient {
 
 					const jsonStr = trimmed.slice(6);
 					try {
-						const chunk: DeepSeekStreamChunk = JSON.parse(jsonStr);
+						const chunk: RefuselessStreamChunk = JSON.parse(jsonStr);
 						const choice = chunk.choices?.[0];
 
 						// Some OpenAI-compatible providers emit usage on every streaming chunk.
@@ -183,7 +183,7 @@ export class DeepSeekClient {
 				return;
 			}
 			const normalizedError = normalizeRequestError(error, { baseUrl: this.baseUrl, request });
-			logger.error('DeepSeek request failed:', formatRequestError(normalizedError));
+			logger.error('Refuseless request failed:', formatRequestError(normalizedError));
 			callbacks.onError(normalizedError);
 		} finally {
 			cancelListener?.dispose();
@@ -191,7 +191,7 @@ export class DeepSeekClient {
 	}
 }
 
-function reportFinalUsage(callbacks: StreamCallbacks, usage: DeepSeekUsage | undefined): void {
+function reportFinalUsage(callbacks: StreamCallbacks, usage: RefuselessUsage | undefined): void {
 	if (!usage || !callbacks.onUsage) {
 		return;
 	}

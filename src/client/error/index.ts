@@ -1,11 +1,11 @@
-import { isOfficialDeepSeekBaseUrl } from '../../endpoint';
+import { isOfficialRefuselessBaseUrl } from '../../endpoint';
 import { t } from '../../i18n';
 import { safeStringify } from '../../json';
-import type { DeepSeekMessage } from '../../types';
+import type { RefuselessMessage } from '../../types';
 import { API_PROVIDER_HTTP_ERROR_LINKS, MAX_DIAGNOSTIC_FIELD_LENGTH } from '../consts';
 import type {
 	ApiProviderId,
-	DeepSeekRequestErrorKind,
+	RefuselessRequestErrorKind,
 	ErrorActionLink,
 	ErrorActionUrls,
 	HttpErrorLinkDefinition,
@@ -13,7 +13,7 @@ import type {
 	RequestErrorContext,
 } from '../types';
 import { getNetworkErrorCauseInfo, getNetworkErrorCode, getNetworkErrorMessage } from './network';
-export type { DeepSeekRequestErrorKind, ErrorActionUrls } from '../types';
+export type { RefuselessRequestErrorKind, ErrorActionUrls } from '../types';
 
 const errorActionUrlStore = (() => {
 	let current: ErrorActionUrls = {};
@@ -30,8 +30,8 @@ export function setErrorActionUrl(key: keyof ErrorActionUrls, url: string): void
 	errorActionUrlStore.set(key, url);
 }
 
-export class DeepSeekRequestError extends Error {
-	readonly kind: DeepSeekRequestErrorKind;
+export class RefuselessRequestError extends Error {
+	readonly kind: RefuselessRequestErrorKind;
 	readonly userSummary: string;
 	readonly diagnosticMessage: string;
 	readonly baseUrl?: string;
@@ -41,7 +41,7 @@ export class DeepSeekRequestError extends Error {
 	constructor(options: {
 		message: string;
 		userSummary?: string;
-		kind: DeepSeekRequestErrorKind;
+		kind: RefuselessRequestErrorKind;
 		diagnosticMessage?: string;
 		baseUrl?: string;
 		status?: number;
@@ -49,7 +49,7 @@ export class DeepSeekRequestError extends Error {
 		cause?: unknown;
 	}) {
 		super(options.message, { cause: options.cause });
-		this.name = 'DeepSeekRequestError';
+		this.name = 'RefuselessRequestError';
 		this.kind = options.kind;
 		this.userSummary = options.userSummary ?? options.message;
 		this.diagnosticMessage = options.diagnosticMessage ?? options.message;
@@ -62,7 +62,7 @@ export class DeepSeekRequestError extends Error {
 export async function createHttpError(
 	response: Response,
 	context: RequestErrorContext,
-): Promise<DeepSeekRequestError> {
+): Promise<RefuselessRequestError> {
 	const { baseUrl } = context;
 	const responseText = await response.text();
 	const serverMessage = extractServerMessage(responseText);
@@ -71,8 +71,8 @@ export async function createHttpError(
 		getCreateApiKeyUrl(response.status, baseUrl),
 	);
 
-	return new DeepSeekRequestError({
-		message: `DeepSeek API request failed with HTTP ${response.status}`,
+	return new RefuselessRequestError({
+		message: `Refuseless API request failed with HTTP ${response.status}`,
 		userSummary,
 		kind: 'http',
 		baseUrl,
@@ -92,14 +92,14 @@ export async function createHttpError(
 }
 
 export function normalizeRequestError(error: unknown, context: RequestErrorContext): Error {
-	if (error instanceof DeepSeekRequestError) {
+	if (error instanceof RefuselessRequestError) {
 		return error;
 	}
 
 	if (!(error instanceof Error)) {
 		const value = truncateSingleLine(String(error));
-		return new DeepSeekRequestError({
-			message: `DeepSeek request failed with a non-Error value: ${value}`,
+		return new RefuselessRequestError({
+			message: `Refuseless request failed with a non-Error value: ${value}`,
 			userSummary: t('error.unknown', value),
 			kind: 'unknown',
 			baseUrl: context.baseUrl,
@@ -118,10 +118,10 @@ export function normalizeRequestError(error: unknown, context: RequestErrorConte
 
 	const code = getNetworkErrorCode(causeInfo);
 	const userSummary = getNetworkErrorMessage(code);
-	const enhanced = new DeepSeekRequestError({
+	const enhanced = new RefuselessRequestError({
 		message: code
-			? `DeepSeek request failed due to network error ${code}`
-			: 'DeepSeek request failed due to a network error',
+			? `Refuseless request failed due to network error ${code}`
+			: 'Refuseless request failed due to a network error',
 		userSummary,
 		kind: 'network',
 		baseUrl: context.baseUrl,
@@ -141,7 +141,7 @@ export function normalizeRequestError(error: unknown, context: RequestErrorConte
 
 export function formatRequestError(error: Error): string {
 	const diagnosticMessage = joinDiagnosticParts(
-		error instanceof DeepSeekRequestError
+		error instanceof RefuselessRequestError
 			? error.diagnosticMessage
 			: `message=${safeStringify(error.message)}`,
 	);
@@ -150,7 +150,7 @@ export function formatRequestError(error: Error): string {
 
 export function createUserFacingError(error: Error): Error {
 	const message =
-		error instanceof DeepSeekRequestError
+		error instanceof RefuselessRequestError
 			? formatMarkdownMessage(error.userSummary, getErrorActions(error, errorActionUrlStore.get()))
 			: error.message;
 	const displayError = new Error(message);
@@ -238,7 +238,7 @@ function formatActionLink(action: ErrorActionLink): string {
 }
 
 function getErrorActions(
-	error: DeepSeekRequestError,
+	error: RefuselessRequestError,
 	actionUrls: ErrorActionUrls,
 ): readonly ErrorActionLink[] {
 	if (error.kind === 'http' && error.status !== undefined && error.baseUrl) {
@@ -308,7 +308,6 @@ function getRequestDiagnosticMessage(context: RequestErrorContext): string {
 		request.temperature !== undefined ? `temperature=${request.temperature}` : undefined,
 		request.top_p !== undefined ? `topP=${request.top_p}` : undefined,
 		request.max_tokens !== undefined ? `maxTokens=${request.max_tokens}` : undefined,
-		request.thinking?.type ? `thinking=${safeStringify(request.thinking.type)}` : undefined,
 		request.reasoning_effort
 			? `reasoningEffort=${safeStringify(request.reasoning_effort)}`
 			: undefined,
@@ -326,7 +325,7 @@ function getRequestDiagnosticMessage(context: RequestErrorContext): string {
  * diagnostic depend on the object representation rather than payload content.
  * Image URL characters are included because data URLs can dominate request size.
  */
-function getContentChars(content: DeepSeekMessage['content']): number {
+function getContentChars(content: RefuselessMessage['content']): number {
 	if (typeof content === 'string') {
 		return content.length;
 	}
@@ -341,7 +340,7 @@ function getContentChars(content: DeepSeekMessage['content']): number {
  * a large data URL from a long text prompt. Counting parts avoids logging or
  * decoding image payloads while still making multimodal request failures useful.
  */
-function countImageParts(content: DeepSeekMessage['content']): number {
+function countImageParts(content: RefuselessMessage['content']): number {
 	if (typeof content === 'string') {
 		return 0;
 	}
@@ -364,7 +363,7 @@ function escapeBoldText(value: string): string {
 }
 
 function identifyApiProvider(baseUrl: string): ApiProviderId | undefined {
-	return isOfficialDeepSeekBaseUrl(baseUrl) ? 'deepseek' : undefined;
+	return isOfficialRefuselessBaseUrl(baseUrl) ? 'refuseless' : undefined;
 }
 
 function getHttpErrorLinkStatusKey(status: number): HttpErrorLinkStatusKey | undefined {

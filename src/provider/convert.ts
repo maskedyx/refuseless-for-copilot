@@ -1,10 +1,10 @@
 import vscode from 'vscode';
 import { safeStringify } from '../json';
 import type {
-	DeepSeekContentPart,
-	DeepSeekMessage,
-	DeepSeekTool,
-	DeepSeekToolCall,
+	RefuselessContentPart,
+	RefuselessMessage,
+	RefuselessTool,
+	RefuselessToolCall,
 } from '../types';
 import { parseFirstReplayMarker } from './replay';
 import {
@@ -14,23 +14,23 @@ import {
 } from './vision/normalize';
 
 /**
- * Convert VS Code chat messages to DeepSeek format.
+ * Convert VS Code chat messages to Refuseless format.
  * Injects marker-replayed reasoning_content for assistant messages.
  */
 export function convertMessages(
 	messages: readonly vscode.LanguageModelChatRequestMessage[],
 	isThinkingModel: boolean,
 	nativeImageInput: boolean,
-): DeepSeekMessage[] {
-	const result: DeepSeekMessage[] = [];
+): RefuselessMessage[] {
+	const result: RefuselessMessage[] = [];
 
 	for (const message of messages) {
 		const role = mapRole(message.role);
 
 		let content = '';
-		const nativeVisionContentParts: DeepSeekContentPart[] = [];
+		const nativeVisionContentParts: RefuselessContentPart[] = [];
 		let thinkingContent = '';
-		const toolCalls: DeepSeekToolCall[] = [];
+		const toolCalls: RefuselessToolCall[] = [];
 		const toolResults: NormalizedToolResult[] = [];
 
 		for (const part of message.content) {
@@ -68,7 +68,7 @@ export function convertMessages(
 		if (role === 'assistant') {
 			if (content || toolCalls.length > 0) {
 				const replayMarker = isThinkingModel ? parseFirstReplayMarker(message) : undefined;
-				const msg: DeepSeekMessage = {
+				const msg: RefuselessMessage = {
 					role: 'assistant' as const,
 					content: content || '',
 				};
@@ -117,7 +117,7 @@ function toImageDataUrl(part: { mimeType: string; data: Uint8Array }): string {
 function convertToolResultContent(
 	toolResult: NormalizedToolResult,
 	nativeImageInput: boolean,
-): DeepSeekMessage['content'] {
+): RefuselessMessage['content'] {
 	const hasImages = toolResult.parts.some((part) => part.type === 'image');
 	if (!nativeImageInput || !hasImages) {
 		const text = toolResult.parts
@@ -136,7 +136,7 @@ function convertToolResultContent(
 		return fallbackContent.length > 0 ? safeStringify(fallbackContent) : '';
 	}
 
-	const content: DeepSeekContentPart[] = [];
+	const content: RefuselessContentPart[] = [];
 	for (const part of toolResult.parts) {
 		if (part.type === 'text') {
 			content.push({ type: 'text', text: part.text });
@@ -183,11 +183,11 @@ function mapRole(role: vscode.LanguageModelChatMessageRole): 'user' | 'assistant
 }
 
 /**
- * Convert VS Code tool definitions to DeepSeek format.
+ * Convert VS Code tool definitions to Refuseless format.
  */
 export function convertTools(
 	tools: readonly vscode.LanguageModelChatTool[] | undefined,
-): DeepSeekTool[] | undefined {
+): RefuselessTool[] | undefined {
 	if (!tools || tools.length === 0) {
 		return undefined;
 	}
@@ -209,7 +209,7 @@ export function convertTools(
 /**
  * Count total characters across all messages to calibrate chars-per-token ratio.
  */
-export function countMessageChars(messages: DeepSeekMessage[]): number {
+export function countMessageChars(messages: RefuselessMessage[]): number {
 	let total = 0;
 	for (const msg of messages) {
 		total += getMessageContentChars(msg.content);
@@ -224,7 +224,7 @@ export function countMessageChars(messages: DeepSeekMessage[]): number {
 	return total;
 }
 
-function getMessageContentChars(content: DeepSeekMessage['content']): number {
+function getMessageContentChars(content: RefuselessMessage['content']): number {
 	if (typeof content === 'string') {
 		return content.length;
 	}

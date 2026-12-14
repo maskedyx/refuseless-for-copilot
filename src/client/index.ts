@@ -1,10 +1,10 @@
-export { DeepSeekClient } from './core';
+export { RefuselessClient } from './core';
 export {
 	createApiKeyNotConfiguredError,
 	createHttpError,
 	createUserFacingError,
-	DeepSeekRequestError,
+	RefuselessRequestError,
 	normalizeRequestError,
 	setErrorActionUrl,
 } from './error';
-export type { DeepSeekRequestErrorKind, ErrorActionUrls } from './types';
+export type { RefuselessRequestErrorKind, ErrorActionUrls } from './types';

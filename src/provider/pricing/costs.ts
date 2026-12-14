@@ -35,14 +35,51 @@ export function toModelPricingInfo(
 		return {};
 	}
 
+	const flatPricing = isSamePricing(pricingSchedule.peak, pricingSchedule.offPeak);
 	const period = getPricingPeriod(now);
 	const pricing = pricingSchedule[period.period];
 	return {
 		...(model.priceCategory ? { priceCategory: model.priceCategory } : {}),
 		infoText: {
-			pricing: formatPricingNotice(period.period, pricing, currency, now, period.nextTransitionAt),
+			pricing: flatPricing
+				? formatPriceBlock(pricing, currency)
+				: formatPricingNotice(period.period, pricing, currency, now, period.nextTransitionAt),
 		},
 	};
+}
+
+function isSamePricing(
+	left: { cacheHitInput: number; cacheMissInput: number; output: number },
+	right: { cacheHitInput: number; cacheMissInput: number; output: number },
+): boolean {
+	return (
+		left.cacheHitInput === right.cacheHitInput &&
+		left.cacheMissInput === right.cacheMissInput &&
+		left.output === right.output
+	);
+}
+
+function formatPriceBlock(
+	pricing: { cacheHitInput: number; cacheMissInput: number; output: number },
+	currency: PricingCurrency,
+): string {
+	const unitSuffix = t('model.pricing.unitSuffix');
+	const priceRows = [
+		{
+			label: t('model.pricing.inputLabel'),
+			value: `${formatPriceValue(pricing.cacheMissInput, currency)}${unitSuffix}`,
+		},
+		{
+			label: t('model.pricing.cacheHitInputLabel'),
+			value: `${formatPriceValue(pricing.cacheHitInput, currency)}${unitSuffix}`,
+		},
+		{
+			label: t('model.pricing.outputLabel'),
+			value: `${formatPriceValue(pricing.output, currency)}${unitSuffix}`,
+		},
+	];
+	const priceLines = priceRows.map(({ label, value }) => `${label}: ${value}`).join('\n');
+	return ['```bash', priceLines, '```'].join('\n');
 }
 
 function formatPricingNotice(
@@ -59,24 +96,8 @@ function formatPricingNotice(
 	const nextPeriodLabel = t(
 		nextPeriod === 'peak' ? 'model.pricing.currentPeak' : 'model.pricing.currentOffPeak',
 	);
-	const unitSuffix = t('model.pricing.unitSuffix');
 	const transitionTime = formatTransitionTime(now, nextTransitionAt);
-	const priceRows = [
-		{
-			label: t('model.pricing.inputLabel'),
-			value: `${formatPriceValue(pricing.cacheMissInput, currency)}${unitSuffix}`,
-		},
-		{
-			label: t('model.pricing.cacheHitInputLabel'),
-			value: `${formatPriceValue(pricing.cacheHitInput, currency)}${unitSuffix}`,
-		},
-		{
-			label: t('model.pricing.outputLabel'),
-			value: `${formatPriceValue(pricing.output, currency)}${unitSuffix}`,
-		},
-	];
-	const priceLines = priceRows.map(({ label, value }) => `${label}: ${value}`).join('\n');
-	const priceBlock = ['```bash', priceLines, '```'].join('\n');
+	const priceBlock = formatPriceBlock(pricing, currency);
 
 	const transitionNotice = t('model.pricing.periodStarts', nextPeriodLabel, transitionTime);
 	return [`**${periodLabel}** · ${transitionNotice}`, priceBlock].join('\n');

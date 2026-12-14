@@ -1,65 +1,48 @@
-<h1 align="center">DeepSeek V4 for Copilot Chat</h1>
+<h1 align="center">Refuseless for Copilot Chat</h1>
 
 <p align="center">
   <!-- marketplace-readme:remove-start -->
-  <a href="https://marketplace.visualstudio.com/items?itemName=Vizards.deepseek-v4-for-copilot"><img src="https://img.shields.io/badge/VS%20Code%20Marketplace-Install-007ACC?logo=visualstudiocode&logoColor=white&style=for-the-badge" alt="Install from VS Code Marketplace"></a>
-  <a href="https://open-vsx.org/extension/Vizards/deepseek-v4-for-copilot"><img src="https://img.shields.io/badge/Open%20VSX-Install-6A4FB6?style=for-the-badge" alt="Install from Open VSX"></a>
+  <a href="https://marketplace.visualstudio.com/items?itemName=maskedyx.refuseless-for-copilot"><img src="https://img.shields.io/badge/VS%20Code%20Marketplace-Install-007ACC?logo=visualstudiocode&logoColor=white&style=for-the-badge" alt="Install from VS Code Marketplace"></a>
+  <a href="https://open-vsx.org/extension/maskedyx/refuseless-for-copilot"><img src="https://img.shields.io/badge/Open%20VSX-Install-6A4FB6?style=for-the-badge" alt="Install from Open VSX"></a>
   <br/>
   <!-- marketplace-readme:remove-end -->
-  <img src="https://img.shields.io/github/v/release/Vizards/deepseek-v4-for-copilot?style=for-the-badge&label=Version" alt="Version" />
-  <img src="https://vsmarketplacebadges.dev/installs-short/Vizards.deepseek-v4-for-copilot.svg?style=for-the-badge" alt="Installs" />
+  <img src="https://img.shields.io/github/v/release/maskedyx/refuseless-for-copilot?style=for-the-badge&label=Version" alt="Version" />
+  <img src="https://vsmarketplacebadges.dev/installs-short/maskedyx.refuseless-for-copilot.svg?style=for-the-badge" alt="Installs" />
 </p>
 
 <p align="center">
   English |
-  <a href="https://github.com/Vizards/deepseek-v4-for-copilot/blob/main/README.zh-cn.md">简体中文</a>
+  <a href="https://github.com/maskedyx/refuseless-for-copilot/blob/main/README.zh-cn.md">简体中文</a>
 </p>
 
-**Pick DeepSeek V4 from the Copilot Chat model picker — and keep everything else Copilot already gives you.**
+**Pick the Refuseless model lineup from the Copilot Chat model picker — and keep everything else Copilot already gives you.**
 
-<p align="center">
-  <img src="resources/screenshots/01-picker.png" alt="DeepSeek V4 Flash, Flash Vision Exp, and Pro in the Copilot Chat model picker, alongside the Thinking Effort menu" width="800">
-</p>
-
-Love DeepSeek's price-performance but don't want to give up GitHub Copilot's agent mode, tool calling, and polished UI? This extension adds **DeepSeek V4.1 Flash and other DeepSeek models** to the Copilot Chat model selector — with **native vision or Vision Proxy**, **thinking mode**, and your own API key.
+Love Refuseless's hosted open-weight lineup but don't want to give up GitHub Copilot's agent mode, tool calling, and polished UI? This extension adds the Refuseless models to the Copilot Chat model selector — with **native vision or Vision Proxy**, **reasoning effort control**, and your own API key.
 
 ## Why this extension?
 
-- **Don't replace Copilot — power it up.** No new sidebar, no new chat UI to learn. Just a new model in the picker you already use.
-- **Agent mode, tool calling, instructions, MCP, skills — all of it still works.** Copilot's entire stack, now running on DeepSeek.
-- **Two ways to work with images.** V4.1 Flash and Flash Vision Exp receive image attachments natively. V4 Flash and Pro keep their existing text context while a configurable Vision Proxy turns images into descriptions.
-- **BYOK, pay DeepSeek directly.** Your API key, your bill, your rate limits. Stored in the OS keychain, never on disk.
+- **Don't replace Copilot — power it up.** No new sidebar, no new chat UI to learn. Just new models in the picker you already use.
+- **Agent mode, tool calling, instructions, MCP, skills — all of it still works.** Copilot's entire stack, now running on Refuseless.
+- **Live model catalog.** Models, context limits, vision support, reasoning levels, and USD pricing are loaded from [`GET /v1/models`](https://api.refuseless.com/v1/models), with a built-in fallback lineup if the API is unreachable.
+- **BYOK, pay Refuseless directly.** Your API key, your bill, your rate limits. Stored in the OS keychain, never on disk.
 
 ## Features
 
-### DeepSeek models in the model picker
-The picker includes V4.1 Flash, V4 Pro, and entries for the legacy Flash model names, with long context, tool calling, and configurable thinking effort.
+### Refuseless models in the model picker
+The picker lists the Refuseless catalog (`glm-5.3-abliterated`, `deepseek-v4.1-flash-abliterated`, `kimi-k3.1-pro-abliterated`, `minimax-m3.1-flash`, `gemma-4-26b-storyteller`, and more), with long context, tool calling, and per-model reasoning effort controls.
 
 ### Native Vision and Vision Proxy
-Choose the image path that fits the conversation:
+Models with `vision: true` handle image attachments natively. Models without native image input can use a configurable Vision Proxy: an image-capable model first describes each attachment, then the main model receives the description with the conversation.
 
-- **DeepSeek V4.1 Flash and Flash Vision Exp** handle image attachments natively, without Vision Proxy.
-- The **DeepSeek V4 Flash and Pro** entries use Vision Proxy: an image-capable model first describes each attachment, then the main DeepSeek model receives the description with the conversation. Auto mode selects Flash Vision Exp when available, while an explicitly configured VS Code model or API endpoint remains supported.
-
-[Context caching](https://api-docs.deepseek.com/guides/kv_cache/) requires a full match with a cached prefix.
-
-<p align="center">
-  <img src="resources/screenshots/03-vision.png" alt="Dropping an image into Copilot Chat and DeepSeek responding to it via the vision proxy" width="800">
-</p>
-
-### Thinking Mode and Effort Control
-Supports DeepSeek's thinking mode and `reasoning_content`. `none` disables thinking mode; `low`, `high` (default), and `max` set the thinking effort.
+### Reasoning Effort Control
+Supports Refuseless's `reasoning_effort` and `reasoning_content`. `none`/`off` disables reasoning when the model allows it; `low`, `high`, and `max` set the reasoning depth accepted by each model.
 
 ### Inherits Every Copilot Capability
 Because this plugs into Copilot's native provider API, you get the full stack for free:
 - **Agent mode** — autonomous multi-step tasks
 - **Tool calling** — file edits, terminal, workspace search, Git, tests
 - **Instructions & skills** — all your `.instructions.md`, `AGENTS.md`, and skills just work
-- **Prompt caching stats** — DeepSeek's cache hit rate logged in the output channel so you can see the savings
-
-<p align="center">
-  <img src="resources/screenshots/04-agent.png" alt="DeepSeek V4 Pro running Copilot's agent mode with tool calls" width="800">
-</p>
+- **Prompt caching stats** — Refuseless's cache hit rate logged in the output channel so you can see the savings
 
 ### Secure by Default
 API key lives in VS Code's `SecretStorage` (OS keychain on macOS / Windows / Linux). Never in `settings.json`, never in your Git history.
@@ -71,75 +54,68 @@ Pure VS Code API + Node.js built-ins. No Python, no Docker, no local proxy serve
 
 ### Prerequisites
 
-- VS Code 1.116 or later. This extension relies on non-public Copilot Chat APIs that may break on newer VS Code versions — [report an issue](https://github.com/Vizards/deepseek-v4-for-copilot/issues) if you hit one.
+- VS Code 1.116 or later. This extension relies on non-public Copilot Chat APIs that may break on newer VS Code versions — [report an issue](https://github.com/maskedyx/refuseless-for-copilot/issues) if you hit one.
 - GitHub Copilot subscription (Free / Pro / Enterprise — the free tier works)
-- DeepSeek API key from [platform.deepseek.com](https://platform.deepseek.com), or a compatible provider token when using a custom `deepseek-copilot.baseUrl`
+- Refuseless API key (starts with `abl_`) from [refuseless.com](https://refuseless.com), or a compatible provider token when using a custom `refuseless-copilot.baseUrl`. See the [Refuseless docs](https://docs.refuseless.com).
 
 ### Installation
 
 Install from the registry used by your editor:
 
-1. **Microsoft VS Code** — install from [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=Vizards.deepseek-v4-for-copilot).
-2. **Editors that use Open VSX** — install from [Open VSX](https://open-vsx.org/extension/Vizards/deepseek-v4-for-copilot).
+1. **Microsoft VS Code** — install from [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=maskedyx.refuseless-for-copilot).
+2. **Editors that use Open VSX** — install from [Open VSX](https://open-vsx.org/extension/maskedyx/refuseless-for-copilot).
 
 ### Usage
 
-1. Run **DeepSeek: Set API Key** from the Command Palette (`Cmd+Shift+P`)
-2. Paste your key or compatible provider token (official DeepSeek keys usually start with `sk-`)
-3. Open Copilot Chat, click the model picker, and choose **DeepSeek V4.1 Flash** or **DeepSeek V4 Pro**
+1. Run **Refuseless: Set API Key** from the Command Palette (`Cmd+Shift+P`)
+2. Paste your key or compatible provider token
+3. Open Copilot Chat, click the model picker, and choose a Refuseless model
 4. That's it — chat away
 
 ## Models
 
-| Model Entry | Image Handling | Thinking Effort | Official API Status |
+The model list is fetched from `https://api.refuseless.com/v1/models` using the configured `baseUrl`. Each model's context length, max output tokens, vision support, reasoning levels, and pricing come from the catalog response.
+
+The fallback lineup used when the API is unreachable:
+
+| Model ID | Vision | Reasoning Efforts | Notes |
 |---|---|---|---|
-| **DeepSeek V4.1 Flash** | Native image input | `none` / `low` / `high` / `max` | Available via `deepseek-flash` |
-| **DeepSeek V4 Pro** | Vision Proxy | `none` / `low` / `high` / `max` | API services continue; billing method unchanged |
-| **DeepSeek V4 Flash** | Vision Proxy | `none` / `low` / `high` / `max` | Model retired; legacy name still accepted |
-| **DeepSeek V4 Flash Vision Exp** | Native image input | `none` / `low` / `high` / `max` | Model retired; legacy name still accepted |
+| `glm-5.3-abliterated` | Text only | `low` / `high` / `max` | Frontier coding and cybersecurity |
+| `glm-5.3-flash-abliterated` | Yes | `low` / `high` / `max` | Cost-effective cyber intelligence |
+| `deepseek-v4.1-flash-abliterated` | Yes | `off` / `low` / `high` / `max` | Coding agents and terminal work |
+| `deepseek-v4.1-flash-abliterated-fast` | Yes | `off` / `low` / `high` / `max` | Fast abliterated variant |
+| `deepseek-v4.1-flash-fast` | Yes | `off` / `low` / `high` / `max` | Standard weights |
+| `kimi-k3.1-pro-abliterated` | Yes | `low` / `high` / `max` | Kimi K3.1 Pro with refusals removed |
+| `kimi-k3.1-pro` | Yes | `low` / `high` / `max` | Standard weights |
+| `minimax-m3.1-flash` | Yes | `low` / `high` / `max` | Standard weights |
+| `gemma-4-26b-storyteller` | Yes | `off` / `low` / `high` / `max` | Creative writing |
 
-On the official API, both legacy model names (`deepseek-v4-flash` and `deepseek-v4-flash-vision-exp`) route to DeepSeek-V4.1-Flash and use Flash pricing.
-
-All four entries support thinking mode, tool calling, and 1M token context. See the official [Models & Pricing](https://api-docs.deepseek.com/quick_start/pricing/) documentation for retirement, routing, and billing details.
+See the official [Refuseless Models documentation](https://docs.refuseless.com/models) for the full lineup and pricing.
 
 ## Settings
 
 | Setting | Default | Description |
 |---|---|---|
-| `deepseek-copilot.baseUrl` | `https://api.deepseek.com` | API endpoint — change for self-hosted / proxied deployments |
-| `deepseek-copilot.requestHeaders` | `{}` | Custom headers for chat completions. [Configuration guide](https://github.com/Vizards/deepseek-v4-for-copilot/blob/main/docs/settings/request-headers.en.md) |
-| `deepseek-copilot.maxTokens` | `0` | Max output tokens (`0` = API default). Useful for cost control |
-| `deepseek-copilot.modelIdOverrides` | prefilled official ID map | API model IDs to send for each DeepSeek model entry. Change only for compatible third-party APIs with different model names |
-| `deepseek-copilot.debugMode` | `minimal` | Diagnostic mode: `minimal` for token usage only, `metadata` for privacy-preserving logs, or `verbose` for full request dumps and pipeline snapshots under extension global storage. Full dumps may include sensitive prompt text, tool schemas, file snippets, and image descriptions. Use `DeepSeek: Open Request Dumps Folder` to open the dump location |
-| `deepseek-copilot.visionModel` | *(auto)* | Vision Proxy used by V4 Flash and Pro. Auto mode selects Flash Vision Exp when available; configure another VS Code model or API endpoint with `DeepSeek: Configure Vision Proxy` |
-| `deepseek-copilot.visionPrompt` | *(built-in)* | Prompt used by V4 Flash/Pro's Vision Proxy to describe image attachments. It does not affect native V4.1 Flash or Flash Vision Exp requests |
-| `deepseek-copilot.experimental.stabilizeToolList` | `false` | Experimental. Tries to pre-activate VS Code/Copilot virtual tools so the DeepSeek API `tools` parameter is more complete and stable across turns. May improve context-cache hit rate when enabled tools change between turns. Can increase input tokens because more function definitions may be included; cache-hit input tokens are cheaper but still count toward usage. Usually leave it off with 64 or fewer enabled tools unless the tool list still changes across turns |
+| `refuseless-copilot.baseUrl` | `https://api.refuseless.com/v1` | API endpoint — change for self-hosted / proxied deployments |
+| `refuseless-copilot.requestHeaders` | `{}` | Custom headers for chat completions. [Configuration guide](https://github.com/maskedyx/refuseless-for-copilot/blob/main/docs/settings/request-headers.en.md) |
+| `refuseless-copilot.maxTokens` | `0` | Max output tokens (`0` = API default). Useful for cost control |
+| `refuseless-copilot.modelIdOverrides` | `{}` | Override the API model ID sent for a model entry. Only needed for compatible third-party APIs with different model names |
+| `refuseless-copilot.debugMode` | `minimal` | Diagnostic mode: `minimal` for token usage only, `metadata` for privacy-preserving logs, or `verbose` for full request dumps and pipeline snapshots under extension global storage. Full dumps may include sensitive prompt text, tool schemas, file snippets, and image descriptions. Use `Refuseless: Open Request Dumps Folder` to open the dump location |
+| `refuseless-copilot.visionModel` | *(auto)* | Vision Proxy used by models without native image input. Configure a VS Code model or API endpoint with `Refuseless: Configure Vision Proxy` |
+| `refuseless-copilot.visionPrompt` | *(built-in)* | Prompt used by the Vision Proxy to describe image attachments. It does not affect models with native vision |
+| `refuseless-copilot.experimental.stabilizeToolList` | `false` | Experimental. Tries to pre-activate VS Code/Copilot virtual tools so the Refuseless API `tools` parameter is more complete and stable across turns. May improve context-cache hit rate when enabled tools change between turns. Can increase input tokens because more function definitions may be included; cache-hit input tokens are cheaper but still count toward usage. Usually leave it off with 64 or fewer enabled tools unless the tool list still changes across turns |
 
-Thinking Effort is configured from Copilot Chat's model picker for each DeepSeek model.
+Reasoning Effort is configured from Copilot Chat's model picker for each model.
 
 Example `settings.json` override for compatible API proxies:
 
 ```json
 {
-  "deepseek-copilot.modelIdOverrides": {
-    "deepseek-flash": "your-v4.1-flash-model-id",
-    "deepseek-v4-flash": "your-flash-model-id",
-    "deepseek-v4-pro": "your-pro-model-id",
-    "deepseek-v4-flash-vision-exp": "your-vision-model-id"
+  "refuseless-copilot.modelIdOverrides": {
+    "glm-5.3-abliterated": "your-model-id"
   }
 }
 ```
-
-## Compared to alternatives
-
-| | This extension | Local proxy (e.g. LiteLLM) | Standalone DeepSeek extensions |
-|---|---|---|---|
-| Works inside Copilot Chat | ✅ | ✅ | ❌ separate UI |
-| Agent mode, tools, skills | ✅ | ✅ | ⚠️ reimplemented |
-| Vision support | ✅ native + proxied | ❌ | ❌ |
-| No extra process to run | ✅ | ❌ | ✅ |
-| One-click install | ✅ | ❌ | ✅ |
-| API key in OS keychain | ✅ | ❌ | ⚠️ varies |
 
 ## License
 

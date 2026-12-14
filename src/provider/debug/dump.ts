@@ -7,11 +7,11 @@ import { getRequestDumpEnabled } from '../../config';
 import { LANGUAGE_MODEL_CHAT_SYSTEM_ROLE } from '../../consts';
 import { safeStringify, toWellFormedString } from '../../json';
 import { logger } from '../../logger';
-import type { DeepSeekMessage, DeepSeekRequest } from '../../types';
-import { deepSeekMessageToText } from '../content';
+import type { RefuselessMessage, RefuselessRequest } from '../../types';
+import { refuselessMessageToText } from '../content';
 import { parseReplayMarkerData, REPLAY_MARKER_MIME } from '../replay';
 import {
-	classifyDeepSeekRequest,
+	classifyRefuselessRequest,
 	classifyProviderRequest,
 	formatModelFields,
 	formatRequestLogLine,
@@ -28,7 +28,7 @@ let dumpWriteQueue: Promise<void> = Promise.resolve();
 const REQUEST_OBSERVATIONS_FILE = '_request-observations.jsonl';
 const HASH_WINDOW_CHARS = 2_048;
 
-type DumpEvent = 'provider-input' | 'deepseek-request';
+type DumpEvent = 'provider-input' | 'refuseless-request';
 type DumpStage = 'provider-input' | 'input' | 'resolved';
 
 interface DumpContext {
@@ -95,7 +95,7 @@ interface SystemPromptSummary extends CustomizationsSummary {
 	agentTagCount: number;
 }
 
-export interface DumpDeepSeekRequestOptions {
+export interface DumpRefuselessRequestOptions {
 	globalStorageUri: vscode.Uri;
 	segment: ConversationSegment;
 	requestKind?: RequestKind;
@@ -137,7 +137,7 @@ export function dumpProviderInput(options: DumpProviderInputOptions): void {
 	const context = createDumpContext(
 		options.globalStorageUri,
 		options.segment,
-		'deepseek-provider-input',
+		'refuseless-provider-input',
 		(providerInputDumpCounter += 1),
 		requestKind,
 	);
@@ -169,33 +169,33 @@ export function dumpProviderInput(options: DumpProviderInputOptions): void {
 }
 
 /**
- * Dump the FULL DeepSeek request payload (messages + tools) to disk verbatim
+ * Dump the FULL Refuseless request payload (messages + tools) to disk verbatim
  * when debugMode is `verbose`. No truncation, no hashing - you get the
- * exact JSON that will be sent to the DeepSeek API (minus the auth header).
+ * exact JSON that will be sent to the Refuseless API (minus the auth header).
  *
  * Files land under `<dump root>/<conversationSegmentId>/` so marker replay and
  * cache-lineage changes are easy to inspect across provider calls:
- *   deepseek-request-<timestamp>-NNNN.input.json     — VS Code input snapshot
- *   deepseek-request-<timestamp>-NNNN.resolved.json  — post-vision VS Code snapshot
- *   deepseek-request-<timestamp>-NNNN.json           — full request body
- *   deepseek-request-<timestamp>-NNNN.msg0.txt       — messages[0] content (system prompt)
+ *   refuseless-request-<timestamp>-NNNN.input.json     — VS Code input snapshot
+ *   refuseless-request-<timestamp>-NNNN.resolved.json  — post-vision VS Code snapshot
+ *   refuseless-request-<timestamp>-NNNN.json           — full request body
+ *   refuseless-request-<timestamp>-NNNN.msg0.txt       — messages[0] content (system prompt)
  */
-export function dumpDeepSeekRequest(
-	request: DeepSeekRequest,
-	options: DumpDeepSeekRequestOptions,
+export function dumpRefuselessRequest(
+	request: RefuselessRequest,
+	options: DumpRefuselessRequestOptions,
 ): void {
 	if (!getRequestDumpEnabled()) return;
 
 	const requestKind =
 		options.requestKind ??
-		classifyDeepSeekRequest({
+		classifyRefuselessRequest({
 			request,
 			inputMessages: options.inputMessages,
 		});
 	const context = createDumpContext(
 		options.globalStorageUri,
 		options.segment,
-		'deepseek-request',
+		'refuseless-request',
 		(dumpCounter += 1),
 		requestKind,
 	);
@@ -221,14 +221,14 @@ export function dumpDeepSeekRequest(
 		if (msg0 && paths.msg0) {
 			await writeTextFile(
 				paths.msg0,
-				deepSeekMessageToText(msg0, { includeImageUrls: true, separator: '\n' }),
+				refuselessMessageToText(msg0, { includeImageUrls: true, separator: '\n' }),
 			);
 		}
 
 		await writeDumpObservation(
 			options.globalStorageUri,
 			createDumpObservation({
-				event: 'deepseek-request',
+				event: 'refuseless-request',
 				context,
 				segment: options.segment,
 				paths,
@@ -337,9 +337,9 @@ function createProviderInputSnapshot(
 
 function createPipelineSnapshot(
 	stage: 'input' | 'resolved',
-	request: DeepSeekRequest,
+	request: RefuselessRequest,
 	messages: readonly vscode.LanguageModelChatRequestMessage[],
-	options: DumpDeepSeekRequestOptions,
+	options: DumpRefuselessRequestOptions,
 	context: DumpContext,
 ): object {
 	return createDumpSnapshot({
@@ -362,7 +362,7 @@ function createPipelineSnapshot(
 						stats: options.visionStats ?? null,
 					}
 				: undefined,
-		deepSeekPromptSummary: summarizeDeepSeekSystemPrompt(request.messages),
+		refuselessPromptSummary: summarizeRefuselessSystemPrompt(request.messages),
 		messages,
 		requestOptions: options.requestOptions,
 	});
@@ -375,7 +375,7 @@ function createDumpSnapshot(options: {
 	requestKind: RequestKind;
 	model: object;
 	vision?: object;
-	deepSeekPromptSummary?: SystemPromptSummary;
+	refuselessPromptSummary?: SystemPromptSummary;
 	messages: readonly vscode.LanguageModelChatRequestMessage[];
 	requestOptions: vscode.ProvideLanguageModelChatResponseOptions;
 }): object {
@@ -393,7 +393,7 @@ function createDumpSnapshot(options: {
 		hostSettings: summarizeHostSettings(),
 		vision: options.vision,
 		systemPromptSummary: summarizeVscodeSystemPrompt(options.messages),
-		deepSeekPromptSummary: options.deepSeekPromptSummary,
+		refuselessPromptSummary: options.refuselessPromptSummary,
 		messageStats: summarizeMessages(serializedMessages),
 		messages: serializedMessages,
 		toolStats: summarizeTools(options.requestOptions.tools),
@@ -669,9 +669,11 @@ function summarizeVscodeSystemPrompt(
 	);
 }
 
-function summarizeDeepSeekSystemPrompt(messages: readonly DeepSeekMessage[]): SystemPromptSummary {
+function summarizeRefuselessSystemPrompt(
+	messages: readonly RefuselessMessage[],
+): SystemPromptSummary {
 	const message = messages[0];
-	const customizations = summarizeDeepSeekCustomizations(messages);
+	const customizations = summarizeRefuselessCustomizations(messages);
 	if (!message) {
 		return createSystemPromptSummary(null, null, '', customizations);
 	}
@@ -679,7 +681,7 @@ function summarizeDeepSeekSystemPrompt(messages: readonly DeepSeekMessage[]): Sy
 	return createSystemPromptSummary(
 		0,
 		message.role,
-		deepSeekMessageToText(message, { includeImageUrls: true, separator: '\n' }),
+		refuselessMessageToText(message, { includeImageUrls: true, separator: '\n' }),
 		customizations,
 	);
 }
@@ -730,15 +732,15 @@ function summarizeVscodeCustomizations(
 	};
 }
 
-function summarizeDeepSeekCustomizations(
-	messages: readonly DeepSeekMessage[],
+function summarizeRefuselessCustomizations(
+	messages: readonly RefuselessMessage[],
 ): CustomizationsSummary {
 	let customizationsUpdateCountInHistory = 0;
 	let latestUserMessageIndex: number | null = null;
 	let latestUserHasCustomizationsUpdate = false;
 
 	for (const [index, message] of messages.entries()) {
-		const text = deepSeekMessageToText(message, { includeImageUrls: true, separator: '\n' });
+		const text = refuselessMessageToText(message, { includeImageUrls: true, separator: '\n' });
 		customizationsUpdateCountInHistory += countLiteral(text, '<customizationsUpdate>');
 		if (message.role === 'user') {
 			latestUserMessageIndex = index;
@@ -1009,13 +1011,13 @@ function logProviderInputDump(
 }
 
 function logRequestDump(
-	request: DeepSeekRequest,
-	options: DumpDeepSeekRequestOptions,
+	request: RefuselessRequest,
+	options: DumpRefuselessRequestOptions,
 	paths: RequestDumpPaths,
 	requestJsonLength: number,
 	requestKind: RequestKind,
 ): void {
-	const systemPromptSummary = summarizeDeepSeekSystemPrompt(request.messages);
+	const systemPromptSummary = summarizeRefuselessSystemPrompt(request.messages);
 	logger.debug(
 		formatRequestLogLine(
 			requestKind,
@@ -1105,5 +1107,5 @@ function getRequestDumpBaseRootUri(globalStorageUri: vscode.Uri): vscode.Uri {
 		return vscode.Uri.joinPath(globalStorageUri, 'request-dumps');
 	}
 
-	return vscode.Uri.file(join(tmpdir(), 'deepseek-request-dumps'));
+	return vscode.Uri.file(join(tmpdir(), 'refuseless-request-dumps'));
 }

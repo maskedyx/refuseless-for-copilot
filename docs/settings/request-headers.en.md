@@ -1,6 +1,6 @@
 # Request Headers
 
-`deepseek-copilot.requestHeaders` adds or overrides headers for chat completion requests sent to `deepseek-copilot.baseUrl`. Its default value is `{}`.
+`refuseless-copilot.requestHeaders` adds or overrides headers for chat completion requests sent to `refuseless-copilot.baseUrl`. Its default value is `{}`.
 
 ## Configuration
 
@@ -10,9 +10,9 @@ Example configuration for [OpenCode Go](https://opencode.ai/docs/go/):
 
 ```json
 {
-  "deepseek-copilot.baseUrl": "https://opencode.ai/zen/go/v1",
-  "deepseek-copilot.requestHeaders": {
-    "User-Agent": "deepseek-copilot",
+  "refuseless-copilot.baseUrl": "https://opencode.ai/zen/go/v1",
+  "refuseless-copilot.requestHeaders": {
+    "User-Agent": "refuseless-copilot",
     "x-opencode-session": "${conversationId}"
   }
 }

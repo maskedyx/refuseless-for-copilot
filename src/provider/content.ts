@@ -1,13 +1,13 @@
-import type { DeepSeekContentPart, DeepSeekMessage } from '../types';
+import type { RefuselessContentPart, RefuselessMessage } from '../types';
 
-export interface DeepSeekContentToTextOptions {
+export interface RefuselessContentToTextOptions {
 	includeImageUrls?: boolean;
 	separator?: string;
 }
 
-export function deepSeekContentToText(
-	content: string | DeepSeekContentPart[] | undefined,
-	options: DeepSeekContentToTextOptions = {},
+export function refuselessContentToText(
+	content: string | RefuselessContentPart[] | undefined,
+	options: RefuselessContentToTextOptions = {},
 ): string {
 	if (!content) {
 		return '';
@@ -33,9 +33,9 @@ export function deepSeekContentToText(
 	return parts.join(separator);
 }
 
-export function deepSeekMessageToText(
-	message: Pick<DeepSeekMessage, 'content'>,
-	options?: DeepSeekContentToTextOptions,
+export function refuselessMessageToText(
+	message: Pick<RefuselessMessage, 'content'>,
+	options?: RefuselessContentToTextOptions,
 ): string {
-	return deepSeekContentToText(message.content, options);
+	return refuselessContentToText(message.content, options);
 }

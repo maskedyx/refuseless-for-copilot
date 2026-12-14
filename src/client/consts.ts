@@ -12,21 +12,21 @@ export const API_PROVIDER_HTTP_ERROR_LINKS: Readonly<
 	Record<HttpErrorLinkStatusKey, Readonly<Partial<Record<ApiProviderId, HttpErrorLinkDefinition>>>>
 > = {
 	401: {
-		deepseek: {
+		refuseless: {
 			labelKey: 'error.action.createApiKey',
-			url: EXTERNAL_URLS.deepseek.apiKeys,
+			url: EXTERNAL_URLS.refuseless.apiKeys,
 		},
 	},
 	402: {
-		deepseek: {
+		refuseless: {
 			labelKey: 'error.action.viewUsage',
-			url: EXTERNAL_URLS.deepseek.usage,
+			url: EXTERNAL_URLS.refuseless.usage,
 		},
 	},
 	'5xx': {
-		deepseek: {
-			labelKey: 'error.action.checkDeepSeekStatus',
-			url: EXTERNAL_URLS.deepseek.status,
+		refuseless: {
+			labelKey: 'error.action.checkRefuselessStatus',
+			url: EXTERNAL_URLS.refuseless.status,
 		},
 	},
 };

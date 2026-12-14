@@ -1,5 +1,5 @@
 /**
- * Shared types for the DeepSeek Copilot extension.
+ * Shared types for the Refuseless Copilot extension.
  */
 
 // ---- API request/response types ----
@@ -7,29 +7,29 @@
 /** API-level reasoning efforts. Disabling thinking is modeled separately. */
 export type ReasoningEffort = 'low' | 'high' | 'max';
 
-export interface DeepSeekTextContentPart {
+export interface RefuselessTextContentPart {
 	type: 'text';
 	text: string;
 }
 
-export interface DeepSeekImageUrlContentPart {
+export interface RefuselessImageUrlContentPart {
 	type: 'image_url';
 	image_url: {
 		url: string;
 	};
 }
 
-export type DeepSeekContentPart = DeepSeekTextContentPart | DeepSeekImageUrlContentPart;
+export type RefuselessContentPart = RefuselessTextContentPart | RefuselessImageUrlContentPart;
 
-export interface DeepSeekMessage {
+export interface RefuselessMessage {
 	role: 'system' | 'user' | 'assistant' | 'tool';
-	content: string | DeepSeekContentPart[];
+	content: string | RefuselessContentPart[];
 	tool_call_id?: string;
-	tool_calls?: DeepSeekToolCall[];
+	tool_calls?: RefuselessToolCall[];
 	reasoning_content?: string;
 }
 
-export interface DeepSeekToolCall {
+export interface RefuselessToolCall {
 	id: string;
 	type: 'function';
 	function: {
@@ -38,7 +38,7 @@ export interface DeepSeekToolCall {
 	};
 }
 
-export interface DeepSeekTool {
+export interface RefuselessTool {
 	type: 'function';
 	function: {
 		name: string;
@@ -47,31 +47,33 @@ export interface DeepSeekTool {
 	};
 }
 
-export interface DeepSeekUsage {
+export interface RefuselessUsage {
 	prompt_tokens: number;
 	completion_tokens: number;
 	total_tokens: number;
 	prompt_cache_hit_tokens?: number;
 	prompt_cache_miss_tokens?: number;
+	prompt_tokens_details?: {
+		cached_tokens?: number;
+	};
 }
 
-export interface DeepSeekRequest {
+export interface RefuselessRequest {
 	model: string;
-	messages: DeepSeekMessage[];
+	messages: RefuselessMessage[];
 	stream: boolean;
 	temperature?: number;
 	top_p?: number;
 	max_tokens?: number;
-	tools?: DeepSeekTool[];
+	tools?: RefuselessTool[];
 	tool_choice?: 'none' | 'auto' | 'required';
-	thinking?: { type: 'enabled' | 'disabled' };
-	reasoning_effort?: ReasoningEffort;
+	reasoning_effort?: ReasoningEffort | 'off';
 	stream_options?: {
 		include_usage: boolean;
 	};
 }
 
-export interface DeepSeekStreamChunk {
+export interface RefuselessStreamChunk {
 	id: string;
 	object: string;
 	created: number;
@@ -94,7 +96,7 @@ export interface DeepSeekStreamChunk {
 		};
 		finish_reason: string | null;
 	}>;
-	usage?: DeepSeekUsage;
+	usage?: RefuselessUsage;
 }
 
 // ---- Stream callbacks ----
@@ -102,10 +104,10 @@ export interface DeepSeekStreamChunk {
 export interface StreamCallbacks {
 	onContent: (content: string) => void;
 	onThinking: (text: string) => void;
-	onToolCall: (toolCall: DeepSeekToolCall) => void;
+	onToolCall: (toolCall: RefuselessToolCall) => void;
 	onError: (error: Error) => void;
 	onDone: () => void;
-	onUsage?: (usage: DeepSeekUsage) => void;
+	onUsage?: (usage: RefuselessUsage) => void;
 }
 
 // ---- Model definitions ----
@@ -120,7 +122,9 @@ export interface ModelPricing {
 	output: number;
 }
 
-/** Current DeepSeek prices for the peak and off-peak billing periods. */
+export type ThinkingEffort = 'none' | ReasoningEffort;
+
+/** Current Refuseless prices for the peak and off-peak billing periods. */
 export interface ModelPricingSchedule {
 	offPeak: ModelPricing;
 	peak: ModelPricing;
@@ -129,7 +133,7 @@ export interface ModelPricingSchedule {
 export interface ThinkingCapability {
 	/** Effort values this model implements and may receive in API requests. */
 	supportedEfforts: readonly ReasoningEffort[];
-	defaultEffort: ReasoningEffort;
+	defaultEffort: ThinkingEffort;
 	canDisable: boolean;
 }
 
@@ -147,7 +151,6 @@ export interface ModelDefinition {
 		nativeImageInput?: boolean;
 		thinking: ThinkingCapability | false;
 	};
-	requiresThinkingParam: boolean;
-	pricing?: Readonly<Record<PricingCurrency, ModelPricingSchedule>>;
+	pricing?: Readonly<Partial<Record<PricingCurrency, ModelPricingSchedule>>>;
 	priceCategory?: PriceCategory;
 }

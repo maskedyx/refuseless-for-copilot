@@ -10,16 +10,16 @@ interface ResetTarget extends vscode.QuickPickItem {
 
 export function registerCommands(context: vscode.ExtensionContext): void {
 	context.subscriptions.push(
-		vscode.commands.registerCommand('deepseek-copilot.resetBaseUrl', resetBaseUrl),
-		vscode.commands.registerCommand('deepseek-copilot.showLogs', () => logger.show()),
-		vscode.commands.registerCommand('deepseek-copilot.openRequestDumpsFolder', () =>
+		vscode.commands.registerCommand('refuseless-copilot.resetBaseUrl', resetBaseUrl),
+		vscode.commands.registerCommand('refuseless-copilot.showLogs', () => logger.show()),
+		vscode.commands.registerCommand('refuseless-copilot.openRequestDumpsFolder', () =>
 			openRequestDumpsFolder(context),
 		),
-		vscode.commands.registerCommand('deepseek-copilot.getApiKey', () =>
-			vscode.env.openExternal(vscode.Uri.parse(EXTERNAL_URLS.deepseek.apiKeys)),
+		vscode.commands.registerCommand('refuseless-copilot.getApiKey', () =>
+			vscode.env.openExternal(vscode.Uri.parse(EXTERNAL_URLS.refuseless.apiKeys)),
 		),
-		vscode.commands.registerCommand('deepseek-copilot.openSettings', () =>
-			vscode.commands.executeCommand('workbench.action.openSettings', 'deepseek-copilot'),
+		vscode.commands.registerCommand('refuseless-copilot.openSettings', () =>
+			vscode.commands.executeCommand('workbench.action.openSettings', 'refuseless-copilot'),
 		),
 	);
 }
@@ -49,7 +49,7 @@ async function resetBaseUrl(): Promise<void> {
 							? t('settings.resetBaseUrl.afterInherited')
 							: t(
 									'settings.resetBaseUrl.after',
-									(workspaceValue ?? inspection?.defaultValue) || 'https://api.deepseek.com',
+									(workspaceValue ?? inspection?.defaultValue) || 'https://api.refuseless.com/v1',
 								),
 			},
 			// baseUrl has window scope: folder overrides do not apply in a multi-root workspace.
@@ -67,7 +67,7 @@ async function resetBaseUrl(): Promise<void> {
 									? undefined
 									: t(
 											'settings.resetBaseUrl.after',
-											(userValue ?? inspection?.defaultValue) || 'https://api.deepseek.com',
+											(userValue ?? inspection?.defaultValue) || 'https://api.refuseless.com/v1',
 										),
 						},
 					]
@@ -95,7 +95,7 @@ async function resetBaseUrl(): Promise<void> {
 		// Global uses VS Code's user-setting routing, including remote user overrides.
 		await config.update('baseUrl', undefined, selected.target);
 	} catch (error) {
-		logger.warn('Failed to reset DeepSeek base URL', error);
+		logger.warn('Failed to reset Refuseless base URL', error);
 		void vscode.window.showErrorMessage(t('settings.resetBaseUrl.failed'));
 	}
 }

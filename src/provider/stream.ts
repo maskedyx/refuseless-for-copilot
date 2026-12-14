@@ -2,7 +2,7 @@ import { randomUUID } from 'crypto';
 import vscode from 'vscode';
 import { createUserFacingError } from '../client';
 import { logger } from '../logger';
-import type { DeepSeekToolCall, DeepSeekUsage } from '../types';
+import type { RefuselessToolCall, RefuselessUsage } from '../types';
 import {
 	observeCancellationToken,
 	type CacheDiagnosticsRun,
@@ -67,7 +67,7 @@ export function streamChatCompletion({
 					handleThinking(text, state, progress);
 				},
 
-				onToolCall: (toolCall: DeepSeekToolCall) => {
+				onToolCall: (toolCall: RefuselessToolCall) => {
 					state.reasoningRunId = undefined;
 					reportInitialResponseNoticeOnce(progress, state, initialResponseNotice);
 					handleToolCall(toolCall, state, progress);
@@ -235,7 +235,7 @@ function handleThinking(
 }
 
 function handleToolCall(
-	toolCall: DeepSeekToolCall,
+	toolCall: RefuselessToolCall,
 	state: ResponseStreamState,
 	progress: vscode.Progress<vscode.LanguageModelResponsePart>,
 ): void {
@@ -265,7 +265,7 @@ function finalizeReplayDiagnostics(
 
 function updateCharsPerToken(
 	totalRequestChars: number,
-	usage: DeepSeekUsage,
+	usage: RefuselessUsage,
 	charsPerToken: number,
 ): number {
 	if (totalRequestChars > 0 && usage.prompt_tokens > 0) {
@@ -277,7 +277,7 @@ function updateCharsPerToken(
 
 function reportCopilotContextUsage(
 	progress: vscode.Progress<vscode.LanguageModelResponsePart>,
-	usage: DeepSeekUsage,
+	usage: RefuselessUsage,
 	requestKind: RequestKind,
 ): void {
 	const data = {
@@ -285,7 +285,8 @@ function reportCopilotContextUsage(
 		completion_tokens: usage.completion_tokens,
 		total_tokens: usage.total_tokens,
 		prompt_tokens_details: {
-			cached_tokens: usage.prompt_cache_hit_tokens ?? 0,
+			cached_tokens:
+				usage.prompt_tokens_details?.cached_tokens ?? usage.prompt_cache_hit_tokens ?? 0,
 		},
 	};
 

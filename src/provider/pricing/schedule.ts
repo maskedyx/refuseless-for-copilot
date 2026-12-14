@@ -1,15 +1,8 @@
 /**
- * DeepSeek V4 peak/off-peak billing windows.
+ * Billing windows used by legacy peak/off-peak pricing schedules.
  *
- * The official pricing page defines peak hours as 01:00-04:00 and
- * 06:00-10:00 UTC, Monday through Friday. The page currently expresses both
- * the hours and weekdays in UTC, so this calculation does not depend on the
- * user's local timezone or daylight-saving rules.
- *
- * These windows also happen to be safe if the weekday rule is interpreted in
- * Beijing time: the UTC and Beijing calendar dates diverge at 16:00 UTC. If
- * a future schedule includes 16:00 UTC or later while weekdays remain based
- * on Beijing time, replace getUTCDay() with an Asia/Shanghai date conversion.
+ * Refuseless catalog pricing is flat USD per model, so this schedule is only
+ * consulted for models that define different peak and off-peak prices.
  */
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -67,7 +60,7 @@ function getNextTransitionAt(now: Date): Date {
 		}
 	}
 
-	throw new Error('Unable to find the next DeepSeek pricing transition');
+	throw new Error('Unable to find the next Refuseless pricing transition');
 }
 
 export class PricingRefreshScheduler {

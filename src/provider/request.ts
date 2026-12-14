@@ -1,20 +1,19 @@
 import vscode from 'vscode';
 import { AuthManager } from '../auth';
-import { createApiKeyNotConfiguredError, DeepSeekClient } from '../client';
+import { createApiKeyNotConfiguredError, RefuselessClient } from '../client';
 import { getApiModelId, getBaseUrl, getMaxTokens, getRequestHeaders } from '../config';
-import { MODELS } from '../consts';
-import { isOfficialDeepSeekBaseUrl } from '../endpoint';
-import type { DeepSeekRequest } from '../types';
+import type { RefuselessRequest } from '../types';
+import { resolveModelDefinition } from './catalog';
 import { convertMessages, countMessageChars } from './convert';
 import {
-	dumpDeepSeekRequest,
+	dumpRefuselessRequest,
 	type CacheDiagnosticsRecorder,
 	type CacheDiagnosticsRun,
 } from './debug';
 import { resolveRequestHeaders } from './headers';
 import { getConfiguredThinkingEffort, type ModelConfigurationOptions } from './models';
 import type { ReplayMarkerMetadata } from './replay';
-import { classifyDeepSeekRequest, shouldForceThinkingNone, type RequestKind } from './routing';
+import { classifyRefuselessRequest, shouldForceThinkingNone, type RequestKind } from './routing';
 import type { ConversationSegment } from './segment';
 import { collectTrailingToolResultIds, prepareRequestTools } from './tools/request';
 import {
@@ -24,8 +23,8 @@ import {
 } from './vision';
 
 export interface PreparedChatRequest {
-	client: DeepSeekClient;
-	request: DeepSeekRequest;
+	client: RefuselessClient;
+	request: RefuselessRequest;
 	isThinkingModel: boolean;
 	totalRequestChars: number;
 	hasNativeImages: boolean;
@@ -70,11 +69,11 @@ export async function prepareChatRequest({
 
 	const baseUrl = getBaseUrl();
 	const requestHeaders = resolveRequestHeaders(getRequestHeaders(), options, storageUri);
-	const client = new DeepSeekClient(baseUrl, apiKey, requestHeaders);
-	const modelDef = MODELS.find((m) => m.id === modelInfo.id);
-	const thinkingCapability = modelDef?.capabilities.thinking;
+	const client = new RefuselessClient(baseUrl, apiKey, requestHeaders);
+	const modelDef = await resolveModelDefinition(modelInfo.id, apiKey);
+	const thinkingCapability = modelDef.capabilities.thinking;
 	const isThinkingModel = Boolean(thinkingCapability);
-	const nativeImageInput = modelDef?.capabilities.nativeImageInput === true;
+	const nativeImageInput = modelDef.capabilities.nativeImageInput === true;
 	const maxTokens = getMaxTokens();
 	const visionResolution = await prepareVisionMessages({
 		messages,
@@ -85,48 +84,43 @@ export async function prepareChatRequest({
 
 	const resolvedMessages = visionResolution.messages;
 
-	const deepseekMessages = convertMessages(resolvedMessages, isThinkingModel, nativeImageInput);
-	finalizeVisionResolutionStats(visionResolution.stats, deepseekMessages);
-	const tools = prepareRequestTools(modelDef?.capabilities.toolCalling, options);
+	const refuselessMessages = convertMessages(resolvedMessages, isThinkingModel, nativeImageInput);
+	finalizeVisionResolutionStats(visionResolution.stats, refuselessMessages);
+	const tools = prepareRequestTools(modelDef.capabilities.toolCalling, options);
 
-	const totalRequestChars = countMessageChars(deepseekMessages);
+	const totalRequestChars = countMessageChars(refuselessMessages);
 	const hasNativeImages =
 		visionResolution.stats.imageHandlingMode === 'native' &&
 		visionResolution.stats.input.forwardedImageParts +
 			visionResolution.stats.tool.forwardedImageParts >
 			0;
-	const baseRequest: DeepSeekRequest = {
+	const baseRequest: RefuselessRequest = {
 		model: getApiModelId(modelInfo.id),
-		messages: deepseekMessages,
+		messages: refuselessMessages,
 		stream: true,
 		tools,
 		tool_choice: tools && tools.length > 0 ? ('auto' as const) : undefined,
 		max_tokens: maxTokens,
 	};
-	const requestKind = classifyDeepSeekRequest({
+	const requestKind = classifyRefuselessRequest({
 		request: baseRequest,
 		inputMessages: messages,
 	});
 	const configuredThinkingEffort = thinkingCapability
 		? getConfiguredThinkingEffort(options as ModelConfigurationOptions, thinkingCapability)
 		: 'none';
-	// Only force helper requests into disabled thinking on the official API.
-	// Custom endpoints keep their configured effort to preserve pre-#137 request shape.
+	// Helper requests disable reasoning when the selected model supports `off`.
 	const forceNoneThinking =
-		shouldForceThinkingNone(requestKind) && isOfficialDeepSeekBaseUrl(baseUrl);
+		shouldForceThinkingNone(requestKind) &&
+		Boolean(thinkingCapability && thinkingCapability.canDisable);
 	const thinkingEffort = forceNoneThinking ? 'none' : configuredThinkingEffort;
-	const request: DeepSeekRequest = {
+	const request: RefuselessRequest = {
 		...baseRequest,
 		...(isThinkingModel
-			? {
-					thinking: {
-						type: thinkingEffort === 'none' ? ('disabled' as const) : ('enabled' as const),
-					},
-					...(thinkingEffort === 'none' ? {} : { reasoning_effort: thinkingEffort }),
-				}
+			? { reasoning_effort: thinkingEffort === 'none' ? ('off' as const) : thinkingEffort }
 			: {}),
 	};
-	dumpDeepSeekRequest(request, {
+	dumpRefuselessRequest(request, {
 		globalStorageUri,
 		segment,
 		requestKind,
@@ -163,7 +157,7 @@ export async function prepareChatRequest({
 		isThinkingModel,
 		totalRequestChars,
 		hasNativeImages,
-		trailingToolResultIds: collectTrailingToolResultIds(deepseekMessages),
+		trailingToolResultIds: collectTrailingToolResultIds(refuselessMessages),
 		cacheDiagnostics: diagnosticsRun,
 		requestKind,
 		segment,

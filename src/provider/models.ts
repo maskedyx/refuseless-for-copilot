@@ -5,9 +5,9 @@ import type {
 	PricingCurrency,
 	ReasoningEffort,
 	ThinkingCapability,
+	ThinkingEffort,
 } from '../types';
 import { toModelPricingInfo, type ModelPricingInformation } from './pricing/costs';
-import { getModelRetirementNotice } from './retirement';
 
 /**
  * NOTE: Non-public API surface.
@@ -19,8 +19,6 @@ import { getModelRetirementNotice } from './retirement';
  * the same shape currently consumed by GitHub Copilot Chat to render model picker
  * metadata and per-model configuration controls.
  */
-
-export type ThinkingEffort = 'none' | ReasoningEffort;
 
 export type ModelConfigurationOptions = vscode.ProvideLanguageModelChatResponseOptions & {
 	readonly modelOptions?: Record<string, unknown>;
@@ -46,19 +44,14 @@ export function toChatInfo(
 	now = new Date(),
 	usesOfficialModel = true,
 ): ModelPickerChatInformation {
-	const retirement = getModelRetirementNotice(m.id, usesOfficialModel);
-	const modelDetail = resolveModelText(m, 'detail') ?? m.detail;
-	const modelTooltip = resolveModelText(m, 'tooltip');
 	const thinkingCapability = m.capabilities.thinking;
 	return {
 		id: m.id,
 		name: m.name,
 		family: m.family,
 		version: m.version,
-		detail: hasApiKey ? modelDetail : t('auth.apiKeyRequiredDetail'),
-		tooltip: hasApiKey ? modelTooltip : t('auth.apiKeyRequiredDetail'),
-		statusIcon: !hasApiKey || retirement ? new vscode.ThemeIcon('warning') : undefined,
-		...(retirement ? { warningText: { [retirement.code]: retirement.message } } : {}),
+		detail: hasApiKey ? m.detail : t('auth.apiKeyRequiredDetail'),
+		statusIcon: !hasApiKey ? new vscode.ThemeIcon('warning') : undefined,
 		maxInputTokens: m.maxInputTokens,
 		maxOutputTokens: m.maxOutputTokens,
 		isBYOK: true,
@@ -67,12 +60,7 @@ export function toChatInfo(
 			toolCalling: m.capabilities.toolCalling,
 			imageInput: m.capabilities.imageInput,
 		},
-		...toModelPricingInfo(
-			m,
-			pricingCurrency,
-			now,
-			usesOfficialModel && (retirement?.showPricing ?? true),
-		),
+		...toModelPricingInfo(m, pricingCurrency, now, usesOfficialModel),
 		...(thinkingCapability
 			? { configurationSchema: buildThinkingEffortSchema(thinkingCapability) }
 			: {}),
@@ -127,11 +115,4 @@ function isSupportedReasoningEffort(
 	thinkingCapability: ThinkingCapability,
 ): value is ReasoningEffort {
 	return thinkingCapability.supportedEfforts.some((effort) => effort === value);
-}
-
-function resolveModelText(m: ModelDefinition, field: 'detail' | 'tooltip'): string | undefined {
-	const suffix = m.id.startsWith('deepseek-v4-') ? m.id.slice('deepseek-v4-'.length) : m.id;
-	const key = `model.${suffix}.${field}`;
-	const translated = t(key);
-	return translated !== key ? translated : undefined;
 }

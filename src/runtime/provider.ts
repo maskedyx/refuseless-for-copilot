@@ -1,17 +1,19 @@
 import vscode from 'vscode';
 import { logger } from '../logger';
-import { DeepSeekChatProvider } from '../provider';
+import { RefuselessChatProvider } from '../provider';
 
-export function registerProvider(context: vscode.ExtensionContext): DeepSeekChatProvider {
-	const provider = new DeepSeekChatProvider(context);
+export function registerProvider(context: vscode.ExtensionContext): RefuselessChatProvider {
+	const provider = new RefuselessChatProvider(context);
 
 	context.subscriptions.push(
-		vscode.commands.registerCommand('deepseek-copilot.setApiKey', () => provider.configureApiKey()),
-		vscode.commands.registerCommand('deepseek-copilot.clearApiKey', () => provider.clearApiKey()),
-		vscode.commands.registerCommand('deepseek-copilot.setVisionModel', () =>
+		vscode.commands.registerCommand('refuseless-copilot.setApiKey', () =>
+			provider.configureApiKey(),
+		),
+		vscode.commands.registerCommand('refuseless-copilot.clearApiKey', () => provider.clearApiKey()),
+		vscode.commands.registerCommand('refuseless-copilot.setVisionModel', () =>
 			provider.setVisionModel(),
 		),
-		vscode.lm.registerLanguageModelChatProvider('deepseek', provider),
+		vscode.lm.registerLanguageModelChatProvider('refuseless', provider),
 	);
 
 	// Make models discoverable without waiting for Copilot, which may itself be waiting for BYOK.
@@ -21,7 +23,7 @@ export function registerProvider(context: vscode.ExtensionContext): DeepSeekChat
 	return provider;
 }
 
-function refreshModelsAfterCopilotActivation(provider: DeepSeekChatProvider): vscode.Disposable {
+function refreshModelsAfterCopilotActivation(provider: RefuselessChatProvider): vscode.Disposable {
 	let disposed = false;
 
 	// Keep the post-activation refresh to replace cached model info missing configurationSchema.

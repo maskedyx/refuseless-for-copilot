@@ -1,10 +1,11 @@
 import vscode from 'vscode';
 import { AuthManager } from '../auth';
 import { getApiModelId, getBaseUrl, getStabilizeToolListEnabled } from '../config';
-import { MODELS } from '../consts';
-import { isOfficialDeepSeekBaseUrl, normalizeBaseUrl } from '../endpoint';
+import { CONFIG_SECTION } from '../consts';
+import { isOfficialRefuselessBaseUrl, normalizeBaseUrl } from '../endpoint';
 import { t } from '../i18n';
 import { logger } from '../logger';
+import { fetchModelCatalog, invalidateModelCatalog } from './catalog';
 import { createCacheDiagnosticsRecorder, dumpProviderInput } from './debug';
 import { toChatInfo } from './models';
 import { BalanceCurrencyResolver } from './pricing/currency';
@@ -18,10 +19,10 @@ import { processToolFlow } from './tools/flow';
 import { createVisionService } from './vision';
 
 /**
- * DeepSeek Chat Provider — implements vscode.LanguageModelChatProvider so
- * DeepSeek V4 models appear directly in the Copilot Chat model picker.
+ * Refuseless Chat Provider — implements vscode.LanguageModelChatProvider so
+ * Refuseless models appear directly in the Copilot Chat model picker.
  */
-export class DeepSeekChatProvider implements vscode.LanguageModelChatProvider {
+export class RefuselessChatProvider implements vscode.LanguageModelChatProvider {
 	private readonly authManager: AuthManager;
 	private readonly globalStorageUri: vscode.Uri;
 	private readonly storageUri: vscode.Uri | undefined;
@@ -61,11 +62,11 @@ export class DeepSeekChatProvider implements vscode.LanguageModelChatProvider {
 			// Settings-based fallback API key + base URL changes.
 			vscode.workspace.onDidChangeConfiguration((e) => {
 				if (
-					e.affectsConfiguration('deepseek-copilot.apiKey') ||
-					e.affectsConfiguration('deepseek-copilot.baseUrl')
+					e.affectsConfiguration(`${CONFIG_SECTION}.apiKey`) ||
+					e.affectsConfiguration(`${CONFIG_SECTION}.baseUrl`)
 				) {
 					this.invalidateCurrencyAndRefreshModels();
-				} else if (e.affectsConfiguration('deepseek-copilot.modelIdOverrides')) {
+				} else if (e.affectsConfiguration(`${CONFIG_SECTION}.modelIdOverrides`)) {
 					this.refreshModelPicker();
 				}
 			}),
@@ -73,7 +74,7 @@ export class DeepSeekChatProvider implements vscode.LanguageModelChatProvider {
 			// When another window sets/clears the API key, refresh this window's
 			// model picker so the warning state stays in sync.
 			context.secrets.onDidChange((e) => {
-				if (e.key === 'deepseek-copilot.apiKey') {
+				if (e.key === 'refuseless-copilot.apiKey') {
 					this.invalidateCurrencyAndRefreshModels();
 				}
 			}),
@@ -115,9 +116,10 @@ export class DeepSeekChatProvider implements vscode.LanguageModelChatProvider {
 	}
 
 	private invalidateCurrencyAndRefreshModels(): void {
+		invalidateModelCatalog();
 		void this.balanceCurrencyResolver
 			.invalidate()
-			.catch((error) => logger.warn('Failed to invalidate DeepSeek balance currency', error))
+			.catch((error) => logger.warn('Failed to invalidate Refuseless balance currency', error))
 			.finally(() => this.onDidChangeLanguageModelChatInformationEmitter.fire());
 	}
 
@@ -132,13 +134,15 @@ export class DeepSeekChatProvider implements vscode.LanguageModelChatProvider {
 		_token: vscode.CancellationToken,
 	): Promise<vscode.LanguageModelChatInformation[]> {
 		const hasKey = await this.authManager.hasApiKey();
+		const apiKey = await this.authManager.getApiKey();
+		const models = await fetchModelCatalog({ apiKey });
 		const pricingCurrency = this.balanceCurrencyResolver.getDisplayCurrency();
-		const isOfficialEndpoint = isOfficialDeepSeekBaseUrl(normalizeBaseUrl(getBaseUrl()));
+		const isOfficialEndpoint = isOfficialRefuselessBaseUrl(normalizeBaseUrl(getBaseUrl()));
 		const now = new Date();
 		if (hasKey) {
 			this.balanceCurrencyResolver.refreshInBackground();
 		}
-		return MODELS.map((model) =>
+		return models.map((model) =>
 			toChatInfo(
 				model,
 				hasKey,
