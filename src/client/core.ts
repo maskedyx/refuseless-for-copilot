@@ -1,4 +1,5 @@
 import type { CancellationToken } from 'vscode';
+import { USER_AGENT } from '../consts';
 import { safeStringify } from '../json';
 import { logger } from '../logger';
 import type {
@@ -48,6 +49,7 @@ export class RefuselessClient {
 			const headers = new Headers({
 				'Content-Type': 'application/json',
 				Authorization: `Bearer ${this.apiKey}`,
+				'User-Agent': USER_AGENT,
 			});
 			for (const [name, value] of Object.entries(this.requestHeaders)) {
 				headers.set(name, value);

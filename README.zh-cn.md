@@ -80,15 +80,18 @@ API 无法访问时使用的回退列表：
 
 | 模型 ID | 视觉 | 推理等级 | 说明 |
 |---|---|---|---|
-| `glm-5.3-abliterated` | 仅文本 | `low` / `high` / `max` | 前沿编程与网络安全 |
-| `glm-5.3-flash-abliterated` | 支持 | `low` / `high` / `max` | 高性价比网络安全智能 |
-| `deepseek-v4.1-flash-abliterated` | 支持 | `off` / `low` / `high` / `max` | 编程 Agent 与终端任务 |
-| `deepseek-v4.1-flash-abliterated-fast` | 支持 | `off` / `low` / `high` / `max` | 快速去拒绝版本 |
-| `deepseek-v4.1-flash-fast` | 支持 | `off` / `low` / `high` / `max` | 标准权重 |
+| `glm-5.3-abliterated` | 仅文本 | `low` / `medium` / `high` / `xhigh` / `max` | 前沿编程与网络安全 |
+| `glm-5.3-flash-abliterated` | 支持 | `low` / `medium` / `high` / `xhigh` / `max` | 高性价比网络安全智能 |
+| `deepseek-v4.1-flash-abliterated` | 支持 | `off` / `low` / `medium` / `high` / `xhigh` / `max` | 编程 Agent 与终端任务 |
 | `kimi-k3.1-pro-abliterated` | 支持 | `low` / `high` / `max` | 去除拒绝行为的 Kimi K3.1 Pro |
-| `kimi-k3.1-pro` | 支持 | `low` / `high` / `max` | 标准权重 |
+| `deepseek-v4.1-flash-fast` | 支持 | `off` / `low` / `high` / `max` | 标准权重 |
 | `minimax-m3.1-flash` | 支持 | `low` / `high` / `max` | 标准权重 |
-| `gemma-4-26b-storyteller` | 支持 | `off` / `low` / `high` / `max` | 创意写作 |
+| `kimi-k3.1-pro` | 支持 | `low` / `medium` / `high` / `xhigh` / `max` | 标准权重 |
+| `deepseek-v4.1-flash-abliterated-fast` | 支持 | `off` / `low` / `medium` / `high` / `xhigh` / `max` | 快速去拒绝版本 |
+| `qwen4-35b-abliterated` | 支持 | `off` / `low` / `medium` / `high` / `xhigh` / `max` | 去除拒绝行为的 Qwen 4 35B |
+| `ergo-1.0` | 支持 | `off` / `low` / `medium` / `high` / `xhigh` / `max` | 标准权重 |
+| `qwen4-35b` | 支持 | `low` / `high` / `max` | 标准权重 |
+| `kimi-3.1-pro-fast` | 支持 | `low` / `high` / `max` | 快速 Kimi 3.1 Pro |
 
 完整列表和价格请查看官方 [Refuseless 模型文档](https://docs.refuseless.com/models)。
 

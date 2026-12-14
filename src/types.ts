@@ -5,7 +5,7 @@
 // ---- API request/response types ----
 
 /** API-level reasoning efforts. Disabling thinking is modeled separately. */
-export type ReasoningEffort = 'low' | 'high' | 'max';
+export type ReasoningEffort = 'low' | 'medium' | 'high' | 'xhigh' | 'max';
 
 export interface RefuselessTextContentPart {
 	type: 'text';

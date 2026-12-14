@@ -80,15 +80,18 @@ The fallback lineup used when the API is unreachable:
 
 | Model ID | Vision | Reasoning Efforts | Notes |
 |---|---|---|---|
-| `glm-5.3-abliterated` | Text only | `low` / `high` / `max` | Frontier coding and cybersecurity |
-| `glm-5.3-flash-abliterated` | Yes | `low` / `high` / `max` | Cost-effective cyber intelligence |
-| `deepseek-v4.1-flash-abliterated` | Yes | `off` / `low` / `high` / `max` | Coding agents and terminal work |
-| `deepseek-v4.1-flash-abliterated-fast` | Yes | `off` / `low` / `high` / `max` | Fast abliterated variant |
-| `deepseek-v4.1-flash-fast` | Yes | `off` / `low` / `high` / `max` | Standard weights |
+| `glm-5.3-abliterated` | Text only | `low` / `medium` / `high` / `xhigh` / `max` | Frontier coding and cybersecurity |
+| `glm-5.3-flash-abliterated` | Yes | `low` / `medium` / `high` / `xhigh` / `max` | Cost-effective cyber intelligence |
+| `deepseek-v4.1-flash-abliterated` | Yes | `off` / `low` / `medium` / `high` / `xhigh` / `max` | Coding agents and terminal work |
 | `kimi-k3.1-pro-abliterated` | Yes | `low` / `high` / `max` | Kimi K3.1 Pro with refusals removed |
-| `kimi-k3.1-pro` | Yes | `low` / `high` / `max` | Standard weights |
+| `deepseek-v4.1-flash-fast` | Yes | `off` / `low` / `high` / `max` | Standard weights |
 | `minimax-m3.1-flash` | Yes | `low` / `high` / `max` | Standard weights |
-| `gemma-4-26b-storyteller` | Yes | `off` / `low` / `high` / `max` | Creative writing |
+| `kimi-k3.1-pro` | Yes | `low` / `medium` / `high` / `xhigh` / `max` | Standard weights |
+| `deepseek-v4.1-flash-abliterated-fast` | Yes | `off` / `low` / `medium` / `high` / `xhigh` / `max` | Fast abliterated variant |
+| `qwen4-35b-abliterated` | Yes | `off` / `low` / `medium` / `high` / `xhigh` / `max` | Qwen 4 35B with refusals removed |
+| `ergo-1.0` | Yes | `off` / `low` / `medium` / `high` / `xhigh` / `max` | Standard weights |
+| `qwen4-35b` | Yes | `low` / `high` / `max` | Standard weights |
+| `kimi-3.1-pro-fast` | Yes | `low` / `high` / `max` | Fast Kimi 3.1 Pro |
 
 See the official [Refuseless Models documentation](https://docs.refuseless.com/models) for the full lineup and pricing.
 

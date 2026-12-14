@@ -1,4 +1,5 @@
 import type { VisionProxyConfig } from '../types';
+import { USER_AGENT } from '../../../consts';
 import { t } from '../../../i18n';
 import { VisionProxyError } from './errors';
 
@@ -56,6 +57,7 @@ export function createProviderHeaders(
 ): Record<string, string> {
 	const headers: Record<string, string> = {
 		'content-type': 'application/json',
+		'user-agent': USER_AGENT,
 	};
 
 	if (config.providerFamily === 'anthropic-compatible') {

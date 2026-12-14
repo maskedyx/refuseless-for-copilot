@@ -1,5 +1,6 @@
 import { getBaseUrl } from '../config';
 import { MODELS as FALLBACK_MODELS } from '../consts';
+import { USER_AGENT } from '../consts';
 import { normalizeBaseUrl } from '../endpoint';
 import { logger } from '../logger';
 import type {
@@ -119,7 +120,10 @@ async function fetchModelsFromApi(
 	const timeout = setTimeout(() => controller.abort(), CATALOG_TIMEOUT_MS);
 
 	try {
-		const headers: Record<string, string> = { Accept: 'application/json' };
+		const headers: Record<string, string> = {
+			Accept: 'application/json',
+			'User-Agent': USER_AGENT,
+		};
 		if (apiKey) {
 			headers.Authorization = `Bearer ${apiKey}`;
 		}
@@ -200,7 +204,7 @@ function buildThinkingCapability(
 			? rawEfforts.filter((value): value is string => typeof value === 'string')
 			: [],
 	);
-	const supportedEfforts = (['low', 'high', 'max'] as const).filter((effort) =>
+	const supportedEfforts = (['low', 'medium', 'high', 'xhigh', 'max'] as const).filter((effort) =>
 		effortSet.has(effort),
 	) as ReasoningEffort[];
 	const canDisable = effortSet.has('off') || effortSet.has('none');

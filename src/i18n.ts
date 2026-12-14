@@ -59,10 +59,14 @@ const zh: Translations = {
 	'thinking.none.desc': '停用思考，响应更快',
 	'thinking.low': '轻量',
 	'thinking.low.desc': '轻量推理，适合快速编辑和简单任务',
+	'thinking.medium': '中量',
+	'thinking.medium.desc': '中等推理深度，平衡速度与质量',
 	'thinking.high': '标准',
 	'thinking.high.desc': '推荐日常使用',
+	'thinking.xhigh': '超深',
+	'thinking.xhigh.desc': '深度推理，适合复杂任务',
 	'thinking.max': '深度',
-	'thinking.max.desc': '深度推理，适合复杂任务',
+	'thinking.max.desc': '最大推理深度，适合复杂任务',
 
 	// Vision
 	'vision.proxyUsing': '视觉代理：{0}',
@@ -269,8 +273,12 @@ const en: Translations = {
 	'thinking.none.desc': 'Disable thinking for faster responses',
 	'thinking.low': 'Low',
 	'thinking.low.desc': 'Light reasoning for quick edits and simple tasks',
+	'thinking.medium': 'Medium',
+	'thinking.medium.desc': 'Moderate reasoning depth, balancing speed and quality',
 	'thinking.high': 'High',
 	'thinking.high.desc': 'Recommended for most tasks',
+	'thinking.xhigh': 'Extra High',
+	'thinking.xhigh.desc': 'Deep reasoning for complex tasks',
 	'thinking.max': 'Max',
 	'thinking.max.desc': 'Maximum reasoning depth for complex agent tasks',
 
